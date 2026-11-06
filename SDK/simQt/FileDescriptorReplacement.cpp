@@ -20,7 +20,7 @@
  * disclose, or release this software.
  *
  */
-#ifdef WIN32
+#ifdef _WIN32
 #include <io.h>
 #endif
 #include <fcntl.h>
@@ -78,7 +78,7 @@ void FileDescriptorReplacement::ReadInLoop::pollingLoop_()
 
 void FileDescriptorReplacement::ReadInLoop::selectLoop_()
 {
-#ifdef WIN32
+#ifdef _WIN32
   // select() is not available for file descriptors
   pollingLoop_();
 #else
@@ -145,7 +145,7 @@ void FileDescriptorReplacement::ReadInLoop::setTeeFileDescriptor(int fd)
 int FileDescriptorReplacement::ReadInLoop::readBuffer_()
 {
   SAFETRYBEGIN;
-#ifdef WIN32
+#ifdef _WIN32
   int rv = _read(fd_, buffer_, FD_BUFFER_SIZE);
 #else
   int rv = read(fd_, buffer_, FD_BUFFER_SIZE);
@@ -158,7 +158,7 @@ int FileDescriptorReplacement::ReadInLoop::readBuffer_()
     if (teeToFd_ != -1)
     {
       // Write should always succeed, unless there was no valid file descriptor
-      // to start with.  This can happen in WIN32 apps without a console.
+      // to start with.  This can happen in Windows apps without a console.
       if (write(teeToFd_, buffer_, rv) != rv)
       {
         // This should only happen when teeToFd_ is invalid; no need to close() there
@@ -279,7 +279,7 @@ int FileDescriptorReplacement::uninstall_(int fromFd, int& copyOfOldFd) const
 
 int FileDescriptorReplacement::pipe_(int outPipe[2]) const
 {
-#ifdef WIN32
+#ifdef _WIN32
   return _pipe(outPipe, FD_BUFFER_SIZE, _O_BINARY);
 #else
   return ::pipe(outPipe);
@@ -334,7 +334,7 @@ int FileDescriptorReplacement::install_(int toFd, int& copyOfOldFd, int& pipeRea
 
 int FileDescriptorReplacement::setStdHandle_(int toFd, int writeFd) const
 {
-#ifdef WIN32
+#ifdef _WIN32
   DWORD handleNum = 0;
   if (toFd == STDOUT_FILENO)
     handleNum = STD_OUTPUT_HANDLE;

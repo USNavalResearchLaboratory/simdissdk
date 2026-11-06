@@ -28,7 +28,7 @@
 #include "simCore/String/Utils.h"
 #include "simCore/System/File.h"
 
-#ifndef WIN32
+#ifndef _WIN32
 #include <unistd.h>
 #endif
 
@@ -38,7 +38,7 @@ int testFileInfo()
 {
   int rv = 0;
 
-#ifdef WIN32
+#ifdef _WIN32
   // On some Windows test machines, __FILE__ uses backslashes, messes up direct comparisons below
   const std::string thisCppFile = simCore::backslashToFrontslash(__FILE__);
 #else
@@ -62,7 +62,7 @@ int testFileInfo()
   rv += SDK_ASSERT(thisCppFileInfo.filePath() == thisCppFile);
   rv += SDK_ASSERT(thisCppFileInfo.absoluteFilePath() == thisCppFile);
 
-#ifdef WIN32
+#ifdef _WIN32
   const std::string rootFilePath = "C:/test";
 #else
   const std::string rootFilePath = "/usr/test";
@@ -71,7 +71,7 @@ int testFileInfo()
   // Confirm that FileInfo properly handles a path that is just a drive
   const simCore::FileInfo rootLevelFile(rootFilePath);
   auto [path, name] = simCore::pathSplit(rootFilePath);
-#ifdef WIN32
+#ifdef _WIN32
   path = path + "/"; // Slash is relevant to root path for Windows drives
 #endif
   rv += SDK_ASSERT(rootLevelFile.filePath() == rootFilePath);
@@ -142,7 +142,7 @@ int testPathJoin()
 
   // Windows allows backslash as a separator, but Linux does not, so different tests
   // with different outcomes.s
-#ifdef WIN32
+#ifdef _WIN32
   rv += SDK_ASSERT(simCore::pathJoin({ "a\\", "b" }) == R"(a\b)");
   rv += SDK_ASSERT(simCore::pathJoin({ "a\\", "\\b" }) == R"(\b)");
   rv += SDK_ASSERT(simCore::pathJoin({ "a", "\\b" }) == R"(\b)");
@@ -215,7 +215,7 @@ int testPathSplit()
 
   // Windows allows backslash as a separator, but Linux does not, so different tests
   // with different outcomes.
-#ifdef WIN32
+#ifdef _WIN32
   rv += SDK_ASSERT(simCore::pathSplit(R"(a\b)") == std::make_tuple("a", "b"));
   rv += SDK_ASSERT(simCore::pathSplit(R"(a\\b)") == std::make_tuple("a", "b"));
   rv += SDK_ASSERT(simCore::pathSplit(R"(a/\b)") == std::make_tuple("a", "b"));
@@ -398,7 +398,7 @@ int testWritable()
 
   // Set the directory to not-writable, then retest; this only works on Linux
   // because Windows ACL overrides the chmod here. Linux also fails if root.
-#ifndef WIN32
+#ifndef _WIN32
   if (geteuid() != 0)
   {
     std::filesystem::permissions(subdir, std::filesystem::perms::none, unused);
@@ -466,7 +466,7 @@ int testFileInfoNamePath()
   rv += SDK_ASSERT(simCore::FileInfo("/foo").fileName() == "foo");
   rv += SDK_ASSERT(simCore::FileInfo("//a//foo").fileName() == "foo");
 
-#ifdef WIN32
+#ifdef _WIN32
   // UNC path, cannot be "foo"
   rv += SDK_ASSERT(simCore::FileInfo("//foo").fileName() == "");
 #else
@@ -484,7 +484,7 @@ int testFileInfoNamePath()
   rv += SDK_ASSERT(simCore::FileInfo("").fileName() == "");
   rv += SDK_ASSERT(simCore::FileInfo("/tmp///foo/bar").fileName() == "bar");
 
-#ifdef WIN32
+#ifdef _WIN32
   rv += SDK_ASSERT(simCore::FileInfo("c:\\foo.txt").fileName() == "foo.txt");
   rv += SDK_ASSERT(simCore::FileInfo("c:\\tmp\\foo.txt").fileName() == "foo.txt");
   rv += SDK_ASSERT(simCore::FileInfo("foo/bar\\baz").fileName() == "baz");
@@ -516,7 +516,7 @@ int testFileInfoNamePath()
   rv += SDK_ASSERT(simCore::FileInfo("").fileNameStem() == "");
   rv += SDK_ASSERT(simCore::FileInfo("/tmp///foo/bar").fileNameStem() == "bar");
 
-#ifdef WIN32
+#ifdef _WIN32
   rv += SDK_ASSERT(simCore::FileInfo("c:\\foo.txt").fileNameStem() == "foo");
   rv += SDK_ASSERT(simCore::FileInfo("c:\\tmp\\foo.txt").fileNameStem() == "foo");
   rv += SDK_ASSERT(simCore::FileInfo("foo/bar\\baz").fileNameStem() == "baz");
@@ -539,7 +539,7 @@ int testFileInfoNamePath()
   rv += SDK_ASSERT(simCore::FileInfo("/foo.txt/baz").path() == "/foo.txt");
   rv += SDK_ASSERT(simCore::FileInfo("/foo").path() == "/");
 
-#ifdef WIN32
+#ifdef _WIN32
   // UNC path
   rv += SDK_ASSERT(simCore::FileInfo("//foo").path() == "//foo");
 #else
@@ -558,7 +558,7 @@ int testFileInfoNamePath()
   rv += SDK_ASSERT(simCore::FileInfo("").path() == "");
   rv += SDK_ASSERT(simCore::FileInfo("/tmp///foo/bar").path() == "/tmp/foo");
 
-#ifdef WIN32
+#ifdef _WIN32
   rv += SDK_ASSERT(simCore::FileInfo("c:\\foo.txt").path() == "c:/");
   rv += SDK_ASSERT(simCore::FileInfo("c:\\tmp\\foo.txt").path() == "c:/tmp");
   rv += SDK_ASSERT(simCore::FileInfo("foo/bar\\baz").path() == "foo/bar");
@@ -580,14 +580,14 @@ int testNormalizeFile()
   int rv = 0;
 
   // ExpandEnv tested elsewhere, just a cursory check to make sure it's happening
-#ifdef WIN32
+#ifdef _WIN32
   rv += SDK_ASSERT(simCore::normalizeFilepath("$(SIMDIS_DIR)\\path") != "$(SIMDIS_DIR)\\path");
 #else
   rv += SDK_ASSERT(simCore::normalizeFilepath("$(SIMDIS_DIR)/path") != "$(SIMDIS_DIR)/path");
 #endif
 
   // Test removal of useless dots
-#ifdef WIN32
+#ifdef _WIN32
   rv += SDK_ASSERT(simCore::normalizeFilepath("\\a\\.\\") == "\\a\\");
   rv += SDK_ASSERT(simCore::normalizeFilepath(".\\a\\") == "a\\");
   rv += SDK_ASSERT(simCore::normalizeFilepath("\\.\\a\\") == "\\a\\");
@@ -609,7 +609,7 @@ int testNormalizeFile()
 
 
   // Test that valid dots are left
-#ifdef WIN32
+#ifdef _WIN32
   rv += SDK_ASSERT(simCore::normalizeFilepath("..\\a\\.\\") == "..\\a\\");
   rv += SDK_ASSERT(simCore::normalizeFilepath("..\\..\\a\\.\\") == "..\\..\\a\\");
   rv += SDK_ASSERT(simCore::normalizeFilepath("a\\..\\..\\") == ".."); // For a relative path, a\\ cancels the first .. (go into a, then back up), leaving only the second (one level above start)
@@ -625,7 +625,7 @@ int testNormalizeFile()
 
 
   // Test normalization of slashes
-#ifdef WIN32
+#ifdef _WIN32
   rv += SDK_ASSERT(simCore::normalizeFilepath("C:\\test\\path\\") == "C:\\test\\path\\");
   rv += SDK_ASSERT(simCore::normalizeFilepath("C:/test/path/") == "C:\\test\\path\\");
   rv += SDK_ASSERT(simCore::normalizeFilepath("\\test\\\\path\\") == "\\test\\path\\"); // Removal of extra slashes

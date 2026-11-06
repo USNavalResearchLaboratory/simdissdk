@@ -345,7 +345,7 @@ int testBuildString()
   const std::string& prec0string2 = simCore::buildString("", 1.0, 13, 0, "", false, 1. - std::numeric_limits<double>::epsilon(), 1);
   const std::string& prec0string3 = simCore::buildString("", 1.0, 13, 0, "", false, 1., 1. + std::numeric_limits<double>::epsilon());
 
-#if defined(WIN32)
+#if defined(_WIN32)
   // newer VisualStudio seem to match linux, but not always.
   rv += SDK_ASSERT(prec0string1 == "1e+00" || prec0string1 == "1.000000e+00");
   rv += SDK_ASSERT(prec0string2 == "        1e+00" || prec0string2 == " 1.000000e+00");

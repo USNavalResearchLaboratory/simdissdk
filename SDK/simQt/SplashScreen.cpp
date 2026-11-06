@@ -20,7 +20,7 @@
  * disclose, or release this software.
  *
  */
-#ifdef WIN32
+#ifdef _WIN32
 #include <windows.h>
 #endif
 
@@ -89,7 +89,7 @@ void SplashScreen::addToWindowsTaskbar_()
   // due to parent() being nullptr; a call in setWindowFlags() accesses parent()
   // directly without checking nullptr, causing a crash.  So we must use Windows API
 
-#ifdef WIN32
+#ifdef _WIN32
   // Pull out the HWND for the splash window
   HWND windowId = reinterpret_cast<HWND>(winId());
 

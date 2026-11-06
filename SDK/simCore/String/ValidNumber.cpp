@@ -93,7 +93,7 @@ bool isValidNumber(const std::string& token, uint64_t& val, bool permitSign)
   }
 
   errno = 0;
-#ifdef WIN32
+#ifdef _WIN32
   val = _strtoui64(token.c_str(), nullptr, 10);
 #else
   val = strtoull(token.c_str(), nullptr, 10);
@@ -176,7 +176,7 @@ bool isValidNumber(const std::string& token, int64_t& val, bool permitPlusToken)
     return false;
   }
   errno = 0;
-#ifdef WIN32
+#ifdef _WIN32
   val = _atoi64(token.c_str());
 #else
   val = strtoll(token.c_str(), nullptr, 10);

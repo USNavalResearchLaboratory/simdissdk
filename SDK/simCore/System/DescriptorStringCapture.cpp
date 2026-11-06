@@ -21,7 +21,7 @@
  *
  */
 #include <fcntl.h>
-#ifdef WIN32
+#ifdef _WIN32
 #include <io.h>
 #include <Windows.h>
 #else
@@ -67,7 +67,7 @@ DescriptorStringCapture::~DescriptorStringCapture()
 
 bool DescriptorStringCapture::readReady() const
 {
-#ifdef WIN32
+#ifdef _WIN32
   // Windows cannot test this properly.  Instead we write a null character on each
   // read to avoid having windows block permanently.
   return true;
@@ -85,7 +85,7 @@ bool DescriptorStringCapture::readReady() const
 
 std::string DescriptorStringCapture::read()
 {
-#ifdef WIN32
+#ifdef _WIN32
   // On Windows, work around _read() not being non-blocking.
   if (pipeWriteFd_ >= 0)
     write(pipeWriteFd_, "\0", 1);
@@ -93,7 +93,7 @@ std::string DescriptorStringCapture::read()
   if (!readReady())
     return "";
 
-#ifdef WIN32
+#ifdef _WIN32
   int rv = _read(pipeReadFd_, &buffer_[0], fdBufferSize_);
 #else
   int rv = ::read(pipeReadFd_, &buffer_[0], fdBufferSize_);
@@ -170,7 +170,7 @@ int DescriptorStringCapture::uninstall_(int fromFd, int& copyOfOldFd) const
 
 int DescriptorStringCapture::pipe_(int outPipe[2]) const
 {
-#ifdef WIN32
+#ifdef _WIN32
   return _pipe(outPipe, fdBufferSize_, _O_BINARY);
 #else
   return ::pipe(outPipe);
@@ -179,7 +179,7 @@ int DescriptorStringCapture::pipe_(int outPipe[2]) const
 
 int DescriptorStringCapture::setStdHandle_(int toFd, int writeFd) const
 {
-#ifdef WIN32
+#ifdef _WIN32
   DWORD handleNum = 0;
   if (toFd == FD_STDOUT)
     handleNum = STD_OUTPUT_HANDLE;

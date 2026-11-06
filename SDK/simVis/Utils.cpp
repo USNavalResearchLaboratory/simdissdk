@@ -1792,7 +1792,7 @@ void FilteringOsgNotifyDecorator::addFilter(const std::string& filter)
 
 void FilteringOsgNotifyDecorator::notify(osg::NotifySeverity severity, const char* message)
 {
-#ifdef WIN32
+#ifdef _WIN32
   // Convert message to std::string for easier manipulation
   std::string msg(message);
   // SIM-18144 details issues with 571. - 573. drivers on Windows; check if the message contains the specific error

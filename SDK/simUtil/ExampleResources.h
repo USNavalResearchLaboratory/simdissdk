@@ -38,11 +38,11 @@
 #define EXAMPLE_FILE_PATH_VAR             "SIMDIS_SDK_FILE_PATH"
 
 // Path to use if the SIMDIS_SDK_FILE_PATH environment variable is not set
-#ifdef WIN32
+#ifdef _WIN32
 #define EXAMPLE_DEFAULT_DATA_PATH       "C:/Program Files/SIMDIS_SDK-Data"
-#else // !WIN32
+#else // !_WIN32
 #define EXAMPLE_DEFAULT_DATA_PATH       "/usr/local/share/SIMDIS_SDK-Data"
-#endif // WIN32
+#endif // _WIN32
 
 #define EXAMPLE_GLOBAL_IMAGERY_LAYER_DB   "lowResEarth.mbtiles"
 #define EXAMPLE_HIRES_INSET_LAYER_DB      "highResKauaiNiihau.mbtiles"

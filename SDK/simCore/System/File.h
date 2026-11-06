@@ -29,7 +29,7 @@
 
 namespace simCore {
 
-#ifdef WIN32
+#ifdef _WIN32
 inline const std::string PATH_SEPARATOR = "\\";
 #else
 inline const std::string PATH_SEPARATOR = "/";

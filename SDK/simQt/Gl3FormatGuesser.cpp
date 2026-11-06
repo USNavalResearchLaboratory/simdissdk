@@ -24,7 +24,7 @@
 #include <QOpenGLWindow>
 #include "simQt/Gl3FormatGuesser.h"
 
-#ifndef WIN32
+#ifndef _WIN32
 #include <X11/Xlib.h>
 namespace {
 static bool ctxErrorOccurred = false;
@@ -134,7 +134,7 @@ int Gl3FormatGuesser::findCompatibleFormat()
 
 bool Gl3FormatGuesser::testFormat_(const QGLFormat& format) const
 {
-#ifndef WIN32
+#ifndef _WIN32
   // process any Linux X error as failure to configure a context
   ctxErrorOccurred = false;
   int(*oldHandler)(Display*, XErrorEvent*) =
@@ -245,7 +245,7 @@ int Gl3FormatGuesser::findCompatibleSurfaceFormat()
 
 bool Gl3FormatGuesser::testSurfaceFormat_(const QSurfaceFormat& format) const
 {
-#ifndef WIN32
+#ifndef _WIN32
   // process any Linux X error as failure to configure a context
   ctxErrorOccurred = false;
   int(*oldHandler)(Display*, XErrorEvent*) =

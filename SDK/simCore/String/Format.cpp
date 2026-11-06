@@ -40,7 +40,7 @@ int caseCompare(const std::string &str1, const std::string &str2)
     return str2.empty() ? 0 : -1;
   if (str2.empty())
     return 1;
-#ifdef WIN32
+#ifdef _WIN32
   return _stricmp(str1.c_str(), str2.c_str());
 #else
   return ::strcasecmp(str1.c_str(), str2.c_str());

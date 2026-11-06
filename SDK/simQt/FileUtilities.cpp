@@ -39,7 +39,7 @@ int FileUtilities::createHomePath(const QString& relativeFilePath, bool roaming,
 
   // Default the application data to the home path
   absolutePath = QDir::homePath();
-#ifdef WIN32
+#ifdef _WIN32
   // Assertion failure means that Windows API has changed and no longer supplies this
   assert(getenv("APPDATA") != nullptr);
   // Pull out the APPDATA variable
@@ -67,7 +67,7 @@ int FileUtilities::createHomePath(const QString& relativeFilePath, bool roaming,
   // If we're roaming and can't write, then fall back to non-roaming position
   if (!simCore::isDirectoryWritable(absolutePath.toStdString()))
   {
-#ifdef WIN32
+#ifdef _WIN32
     if (roaming)
       return FileUtilities::createHomePath(relativeFilePath, !roaming, absolutePath);
 #endif

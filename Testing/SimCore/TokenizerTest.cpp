@@ -472,7 +472,7 @@ namespace
 
   void setEnvVar(const std::string& key, const std::string& value)
   {
-  #ifdef WIN32
+  #ifdef _WIN32
     std::string env = key + "=" + value;
     _putenv(env.c_str());
   #else

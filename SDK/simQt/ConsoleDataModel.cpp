@@ -666,12 +666,12 @@ void SimpleConsoleTextFilter::addCommonQtPngFilters()
 
   // Matches error messages from Qt about untested version of Windows:
   // "libpng warning: iCCP: known incorrect sRGB profile"
-#ifdef WIN32
+#ifdef _WIN32
   filters_.push_back("Qt: Untested Windows version ");
 #endif
 
   // Errors displayed in Red Hat at start up
-#ifndef WIN32
+#ifndef _WIN32
   filters_.emplace_back("QXcbConnection: XCB error: 8 (BadMatch),");
 #endif
 }

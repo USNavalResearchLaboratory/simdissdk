@@ -28,7 +28,7 @@
 namespace simQt {
 
 // On Linux, avoid the native dialog due to popup stacking problems with System GUI (SIMDIS-2466)
-#ifndef WIN32
+#ifndef _WIN32
   const QColorDialog::ColorDialogOption COLOR_DIALOG_OPTIONS = QColorDialog::DontUseNativeDialog;
 #else
   const QColorDialog::ColorDialogOption COLOR_DIALOG_OPTIONS = static_cast<QColorDialog::ColorDialogOption>(0x0);

@@ -29,7 +29,7 @@
 
 // Try to guess endianness
 #if !defined(SIM_LITTLE_ENDIAN) && !defined(SIM_BIG_ENDIAN)
-#if defined(X86) || defined(ALPHA) || defined(__x86_64__) || defined(_WIN64) || defined(WIN32)
+#if defined(X86) || defined(ALPHA) || defined(__x86_64__) || defined(_WIN64) || defined(_WIN32)
 #define SIM_LITTLE_ENDIAN
 #endif
 #endif

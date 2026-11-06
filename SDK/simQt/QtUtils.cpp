@@ -25,7 +25,7 @@
 #include <QHeaderView>
 #include <QMainWindow>
 #include <QScreen>
-#ifdef WIN32
+#ifdef _WIN32
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
 #include <QStyleHints>
 #endif
@@ -87,7 +87,7 @@ void QtUtils::centerWidgetOnParent(QWidget& widget, const QWidget* parent)
 
 bool QtUtils::isDarkTheme()
 {
-#ifdef WIN32
+#ifdef _WIN32
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
   return (qGuiApp->styleHints()->colorScheme() == Qt::ColorScheme::Dark);
 #else
@@ -116,7 +116,7 @@ bool QtUtils::isDarkTheme()
 
 bool QtUtils::hasAccentColorProblems()
 {
-#ifndef WIN32
+#ifndef _WIN32
   return false; // No known issues on linux
 #endif
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)

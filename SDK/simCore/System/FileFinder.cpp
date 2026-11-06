@@ -202,7 +202,7 @@ Node::Node(const std::string& directory, const std::string& patterns, bool check
   patterns_(patterns),
   searched_(false),
   checkHidden_(checkHidden),
-#ifdef WIN32
+#ifdef _WIN32
   isCaseInsensitive_(true),
 #else
   isCaseInsensitive_(false),
@@ -465,7 +465,7 @@ std::string FileFinder::FileSearchCache::findFile(const std::string& fileName, c
 
 FileFinder::FileFinder(const std::string& searchPath, const std::string& patterns, unsigned int maxLevelDown)
   :
-#ifdef WIN32
+#ifdef _WIN32
   patterns_(simCore::lowerCase(patterns)),
   isCaseInsensitive_(true),
 #else
@@ -484,7 +484,7 @@ FileFinder::FileFinder(const std::string& searchPath, const std::string& pattern
 
 FileFinder::FileFinder(const std::vector<std::string>* searchPath, const std::string& patterns, unsigned int maxLevelDown)
   :
-#ifdef WIN32
+#ifdef _WIN32
   patterns_(simCore::lowerCase(patterns)),
   isCaseInsensitive_(true),
 #else

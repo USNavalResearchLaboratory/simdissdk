@@ -30,7 +30,7 @@
 #include "simCore/System/File.h"
 #include "simNotify/Notify.h"
 
-#ifdef WIN32
+#ifdef _WIN32
 #include <windows.h>
 #include <shellapi.h>
 #endif
@@ -39,7 +39,7 @@ namespace simCore {
 
 FileInfo::FileInfo(const std::string& path)
 {
-#ifdef WIN32
+#ifdef _WIN32
   // On Windows, convert all backslashes to forward slashes for consistency
   auto reslashed = simCore::backslashToFrontslash(path);
   // Need to start search after 0th char to avoid UNC path issues
@@ -91,7 +91,7 @@ bool FileInfo::makeAbsolute()
     return false;
 
   path_ = std::filesystem::absolute(path).string();
-#ifdef WIN32
+#ifdef _WIN32
   path_ = simCore::backslashToFrontslash(path_);
 #endif
   return true;
@@ -118,7 +118,7 @@ std::string FileInfo::path() const
   if (path.empty() && !name.empty())
     return ".";
 
-#ifdef WIN32
+#ifdef _WIN32
   // Catch cases like "c:/foo" where the slash is relevant to root path
   if (path.size() == 2 && path[1] == ':')
     return path + "/"; // always forward slashes
@@ -136,7 +136,7 @@ std::string FileInfo::absolutePath() const
   std::error_code unused;
   // Use path() to catch the edge cases (which also cause problems for absolute())
   const auto& pathStr = std::filesystem::absolute(path(), unused).string();
-#ifdef WIN32
+#ifdef _WIN32
   // On Windows, convert all backslashes to forward slashes for consistency
   return simCore::backslashToFrontslash(pathStr);
 #else
@@ -157,7 +157,7 @@ std::string simCore::FileInfo::absoluteFilePath() const
     return path_;
 
   auto absPath = std::filesystem::absolute(path).string();
-#ifdef WIN32
+#ifdef _WIN32
   absPath = simCore::backslashToFrontslash(absPath);
 #endif
   return absPath;
@@ -175,7 +175,7 @@ std::string pathJoin(const std::vector<std::string>& pathSegments)
   // Windows permits forward and backward slash separators. Linux only supports forward slash.
   constexpr auto isSeparator = [](char value) constexpr {
     return value == '/'
-#ifdef WIN32
+#ifdef _WIN32
       || value == '\\'  // Not a path separator on Linux
 #endif
       ; };
@@ -207,7 +207,7 @@ std::string pathJoin(const std::vector<std::string>& pathSegments)
 std::tuple<std::string, std::string> pathSplit(const std::string& path)
 {
   static const std::string VALID_PATH_SEP =
-#ifdef WIN32
+#ifdef _WIN32
     "/\\";
 #else
     "/";
@@ -218,7 +218,7 @@ std::tuple<std::string, std::string> pathSplit(const std::string& path)
   if (pathLastSlash == std::string::npos)
     return { "", path };
 
-#ifdef WIN32
+#ifdef _WIN32
   // Check for UNC use case where the text after the // is the system name and not a file name
   if ((pathLastSlash == 1) && (path.front() == '/'))
     return { path, ""};
@@ -269,7 +269,7 @@ int remove(const std::string& path, bool recursive)
 
 int recycle(const std::string& path)
 {
-#ifdef WIN32
+#ifdef _WIN32
   // Based off code from http://www.codeproject.com/KB/shell/SHFileOperation_Demo.aspx
   SHFILEOPSTRUCT SHFileOp;
   ZeroMemory(&SHFileOp, sizeof(SHFILEOPSTRUCT));
@@ -313,7 +313,7 @@ bool isDirectoryWritable(const std::string& dir)
 
 std::string userApplicationDataDirectory(bool roaming)
 {
-#ifdef WIN32
+#ifdef _WIN32
   return simCore::getEnvVar(roaming ? "APPDATA" : "LOCALAPPDATA");
 #else
   return simCore::pathJoin(simCore::getEnvVar("HOME"), ".config");

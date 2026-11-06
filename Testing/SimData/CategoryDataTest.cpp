@@ -1376,7 +1376,7 @@ int testRegExpSimplify()
   // QRegularExpression on Linux in Valgrind causes erroneous behavior.  This is not seen
   // outside of a Valgrind environment.  Because of this, large sections of this test are
   // not executed under Linux to avoid Valgrind crashes.
-#ifdef WIN32
+#ifdef _WIN32
 
   // Demonstrate that it DOES match when empty string is specified in the regex (^$)
   rv += SDK_ASSERT(filter.deserialize("NoKey(1)^^$", reFactory));

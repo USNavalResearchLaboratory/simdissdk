@@ -700,7 +700,7 @@ int testShapes()
     rv += SDK_ASSERT(annotationGog->getFont(font, fontSize, fontColor) == 0);
     rv += SDK_ASSERT(fontSize == 32);
 // test font file on windows only, since linux fonts are too unreliable
-#ifdef WIN32
+#ifdef _WIN32
     rv += SDK_ASSERT(font.find("georgia.ttf") != std::string::npos);
 #endif
     rv += SDK_ASSERT(fontColor == osg::Vec4f(1.0, 0, 1.0, 1.0));
@@ -728,7 +728,7 @@ int testShapes()
     rv += SDK_ASSERT(annotationRelGog->getFont(font, fontSize, fontColor) == 0);
     rv += SDK_ASSERT(fontSize == 32);
 // test font file on windows only, since linux fonts are too unreliable
-#ifdef WIN32
+#ifdef _WIN32
     rv += SDK_ASSERT(font.find("georgia.ttf") != std::string::npos);
 #endif
     rv += SDK_ASSERT(fontColor == osg::Vec4f(1.0, 0, 1.0, 1.0));

@@ -30,7 +30,7 @@ namespace simVis_db
 {
   typedef uint64_t QsPosType;
 
-#ifndef WIN32
+#ifndef _WIN32
   static const QsPosType QS_MAX_LENGTH_UINT64 = 4294967296LL;
 #else
   static const QsPosType QS_MAX_LENGTH_UINT64 = 4294967296;

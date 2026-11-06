@@ -538,7 +538,7 @@ void DockWidget::init_()
     mainWindow_->setAnimated(false);
 #endif
 
-#ifndef WIN32
+#ifndef _WIN32
   // SIM-19156: WSL Wayland impl doesn't support Qt::WindowType::Tool, used by floating DockWidget;
   // this envvar allows users running under WSL to override the WindowType to Qt::Window instead.
   const std::string& overrideWindowTypeTool = simCore::getEnvVar("SIMDIS_NO_QT-WINDOWTYPE-TOOL");
@@ -821,7 +821,7 @@ void DockWidget::updateTitleBar_()
     painter.end();
     setMask(mask);
 
-#ifndef WIN32
+#ifndef _WIN32
     if (overrideQtWindowTypeTool_ && windowType() == Qt::Tool)
     {
       // SIM-19156: WSL Wayland impl doesn't support Qt::WindowType::Tool, used by floating DockWidget
@@ -1577,7 +1577,7 @@ void DockWidget::restoreFloating_(const QByteArray& geometryBytes)
   }
   else
   {
-#ifndef WIN32
+#ifndef _WIN32
     // SIM-7125
     // this is still required with RHEL8 & Qt 6.10, but not desirable for the overrideQtWindowTypeTool_ use-case
     // On some versions of Gnome, this flag gets set and causes problems where

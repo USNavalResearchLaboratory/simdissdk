@@ -418,7 +418,7 @@ int DataStoreHelpers::addMediaFile(const std::string& fileName, simData::DataSto
     // Prevent duplicates.
     for (int ii = 0; ii < props->mediafile_size(); ++ii)
     {
-#ifdef WIN32
+#ifdef _WIN32
       if (simCore::caseCompare(props->mediafile(ii), fileName) == 0)
         return 1;
 #else

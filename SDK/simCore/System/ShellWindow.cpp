@@ -21,7 +21,7 @@
  *
  */
 #include "simCore/System/ShellWindow.h"
-#ifdef WIN32
+#ifdef _WIN32
 #include <windows.h>
 #endif
 
@@ -31,7 +31,7 @@ namespace simCore
 /// Returns true when the executable was started from a command shell window
 bool ShellWindow::wasRunFromShell()
 {
-#ifdef WIN32
+#ifdef _WIN32
   DWORD processIds;
   DWORD numProcesses = GetConsoleProcessList(&processIds, 1);
   return numProcesses > 1;
@@ -44,7 +44,7 @@ bool ShellWindow::wasRunFromShell()
 /// Sets visibility state on process's black console window
 void ShellWindow::setVisible(bool visible)
 {
-#ifdef WIN32
+#ifdef _WIN32
   HWND consoleWindow = GetConsoleWindow();
   if (consoleWindow != nullptr)
     ShowWindow(consoleWindow, visible ? SW_RESTORE : SW_HIDE);

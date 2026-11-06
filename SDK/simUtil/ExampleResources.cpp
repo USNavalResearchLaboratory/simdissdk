@@ -243,7 +243,7 @@ void simExamples::configureSearchPaths()
   const std::string& basePath = getSampleDataPath();
   const std::string modelPath = basePath + PATH_SEP + "models";
 
-#ifndef WIN32
+#ifndef _WIN32
   {
     // On Linux, add a search path for libraries relative to executable path (installDir/bin)
     osgDB::FilePathList libPaths = osgDB::getLibraryFilePathList();

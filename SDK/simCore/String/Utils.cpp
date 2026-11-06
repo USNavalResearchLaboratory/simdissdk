@@ -158,7 +158,7 @@ std::string toNativeSeparators(const std::string& path)
 {
   if (path.find("://") != std::string::npos)
     return path;
-#ifdef WIN32
+#ifdef _WIN32
   const std::string BAD_SLASH = "/";
   const std::string GOOD_SLASH = "\\";
 #else
@@ -198,7 +198,7 @@ std::string getEnvVar(const std::string &env)
 
 int setEnvVar(const std::string& key, const std::string& value, bool overrideExisting)
 {
-#ifdef WIN32
+#ifdef _WIN32
   // Windows version does not support override functionality natively
   if (!overrideExisting)
   {

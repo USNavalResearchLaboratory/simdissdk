@@ -68,7 +68,7 @@ namespace simVis
   static const std::string LIGHT0_AMBIENT_COLOR = "osg_LightSource[0].ambient";
 
   /** When doing file searches with osgDB, differentiate the search for Windows vs Linux */
-#ifdef WIN32
+#ifdef _WIN32
   static const osgDB::CaseSensitivity DEFAULT_CASE_SENSITIVITY = osgDB::CASE_INSENSITIVE;
 #else
   static const osgDB::CaseSensitivity DEFAULT_CASE_SENSITIVITY = osgDB::CASE_SENSITIVE;
