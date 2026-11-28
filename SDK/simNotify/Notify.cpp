@@ -21,6 +21,7 @@
  *
  */
 #include <cassert>
+#include <cctype>
 #include <vector>
 #include <algorithm>
 
@@ -239,7 +240,7 @@ namespace simNotify
     // convert to upper case prior to comparison
     std::string val;
     val.resize(in.size());
-    std::transform(in.begin(), in.end(), val.begin(), ::toupper);
+    std::transform(in.begin(), in.end(), val.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
 
     if (val == "ALWAYS")
       return NOTIFY_ALWAYS;

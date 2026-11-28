@@ -22,6 +22,7 @@
  */
 #include <algorithm>
 #include <cassert>
+#include <cctype>
 #include "osg/Depth"
 #include "osg/PointSprite"
 #include "osgGA/StateSetManipulator"
@@ -846,7 +847,7 @@ namespace
 
 bool invalidChar(const char& c)
 {
-  return !isprint((unsigned)c);
+  return !std::isprint(static_cast<unsigned char>(c));
 }
 
 }

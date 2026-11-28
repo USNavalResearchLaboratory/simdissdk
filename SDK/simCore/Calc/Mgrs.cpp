@@ -28,6 +28,7 @@
  *       GEOTRANS license can be found here : http ://earth-info.nga.mil/GandG/geotrans/docs/MSP_GeoTrans_Terms_of_Use.pdf
  */
 
+#include <cctype>
 #include <cmath>
 #include <sstream>
 #include "simCore/Calc/Angle.h"
@@ -126,8 +127,9 @@ int Mgrs::breakMgrsString(const std::string& mgrs, int& zone, std::string& gzdLe
   }
   for (int i = 0; i < 3; i++)
   {
-    zoneLetters[i] = toupper(zoneLetters[i]);
-    if (!isalpha(zoneLetters[i]) || zoneLetters[i] == 'I' || zoneLetters[i] == 'O')
+    const unsigned char ch = static_cast<unsigned char>(zoneLetters[i]);
+    zoneLetters[i] = static_cast<char>(std::toupper(ch));
+    if (!std::isalpha(static_cast<unsigned char>(zoneLetters[i])) || zoneLetters[i] == 'I' || zoneLetters[i] == 'O')
     {
       if (err)
         *err = "Invalid MGRS string: Invalid character found.";
