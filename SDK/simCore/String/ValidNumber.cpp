@@ -26,6 +26,7 @@
 #include <limits>
 #include <cmath>
 #include <cstdlib>
+#include <cctype>
 #include <cerrno>
 
 #ifndef _MSC_VER
@@ -114,7 +115,7 @@ bool isValidNumber(const std::string& token, uint32_t& val, bool permitPlusToken
   unsigned long longVal = strtoul(token.c_str(), &end, 10);
 
   // Error conditions are: Failed to convert, failed to end on a nullptr, or having leading white space or leading minus sign
-  if ((errno != 0) || (end == start) || (*end != '\0') || isspace(*start) || (*start == '-'))
+  if ((errno != 0) || (end == start) || (*end != '\0') || std::isspace(static_cast<unsigned char>(*start)) || (*start == '-'))
   {
     val = 0;
     return false;
@@ -197,7 +198,7 @@ bool isValidNumber(const std::string& token, int32_t& val, bool permitPlusToken)
   long longVal = strtol(token.c_str(), &end, 10);
 
   // Error conditions are: Failed to convert, failed to end on a nullptr, or having leading white space
-  if ((errno != 0) || (end == start) || (*end != '\0') || isspace(*start))
+  if ((errno != 0) || (end == start) || (*end != '\0') || std::isspace(static_cast<unsigned char>(*start)))
   {
     val = 0;
     return false;
@@ -259,7 +260,7 @@ bool isValidNumber(const std::string& token, double& val, bool permitPlusToken)
   val = std::strtod(start, &end);
 
   // Error conditions are: Failed to convert, failed to end on a nullptr, or having leading white space
-  if ((end == start) || (*end != '\0') || (isspace(*start)))
+  if ((end == start) || (*end != '\0') || (std::isspace(static_cast<unsigned char>(*start))))
   {
     val = 0.0;
     return false;
@@ -317,7 +318,7 @@ bool isValidHexNumber(const std::string& token, uint32_t& val, bool require0xPre
   unsigned long longVal = strtoul(token.c_str(), &end, 16);
 
   // Error conditions are: Failed to convert, failed to end on a nullptr, or having leading white space or leading minus sign
-  if ((errno != 0) || (end == start) || (*end != '\0') || isspace(*start) || (*start == '-') || (*start == '+'))
+  if ((errno != 0) || (end == start) || (*end != '\0') || std::isspace(static_cast<unsigned char>(*start)) || (*start == '-') || (*start == '+'))
   {
     val = 0;
     return false;

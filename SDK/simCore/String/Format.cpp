@@ -22,6 +22,7 @@
  */
 #include <algorithm>
 #include <cassert>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 #include <cstdlib>
@@ -52,7 +53,7 @@ std::string lowerCase(const std::string &in)
 {
   std::string outString;
   outString.resize(in.size());
-  std::transform(in.begin(), in.end(), outString.begin(), ::tolower);
+  std::transform(in.begin(), in.end(), outString.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
   return outString;
 }
 
@@ -61,7 +62,7 @@ std::string upperCase(const std::string &in)
 {
   std::string outString;
   outString.resize(in.size());
-  std::transform(in.begin(), in.end(), outString.begin(), ::toupper);
+  std::transform(in.begin(), in.end(), outString.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
   return outString;
 }
 
@@ -105,7 +106,7 @@ std::string getExtension(const std::string &inName, bool toLower)
 /// Verifies the incoming string has the specified extension
 bool hasExtension(const std::string& inName, std::string newExt)
 {
-  std::transform(newExt.begin(), newExt.end(), newExt.begin(), ::tolower);
+  std::transform(newExt.begin(), newExt.end(), newExt.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
   return getExtension(inName) == newExt;
 }
 

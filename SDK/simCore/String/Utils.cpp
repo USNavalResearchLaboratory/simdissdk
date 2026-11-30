@@ -20,6 +20,7 @@
  * disclose, or release this software.
  *
  */
+#include <cctype>
 #include <string>
 #include <vector>
 #include <cstdlib>
@@ -117,7 +118,7 @@ std::string expandEnv(const std::string& val)
     // Replace $(ENV) only if ENV is not empty and contains no whitespace
     bool replace = (middlePart.empty() ? false : true);
     for (size_t i = 0; i < middlePart.size() && replace; i++)
-      replace = !isspace(middlePart[i]);
+      replace = !std::isspace(static_cast<unsigned char>(middlePart[i]));
 
     size_t searchFrom;
     rv = firstPart;
