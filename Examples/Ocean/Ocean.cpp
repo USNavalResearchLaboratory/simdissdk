@@ -779,7 +779,7 @@ namespace
 int main(int argc, char** argv)
 {
   int rv = 0;
-  // Create an artificial scope for clean-up, so we can use _exit() at
+  // Create an artificial scope for clean-up, so we can use std::_Exit() at
   // the end, to avoid osgEarth Linux crashes with HTTP static objects.
   {
   simCore::checkVersionThrow();
@@ -930,6 +930,6 @@ int main(int argc, char** argv)
   rv = viewer->run();
   } // Close up scope for cleanup
   // Avoid static initialization crashes
-  _exit(rv);
+  std::_Exit(rv);
   return rv;
 }
