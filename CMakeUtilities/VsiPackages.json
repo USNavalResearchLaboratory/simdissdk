@@ -19,6 +19,14 @@
       ]
     },
     {
+      "name": "EXPAT",
+      "dir": "Expat",
+      "version": [
+        "2.10.0",
+        "2.8.0"
+      ]
+    },
+    {
       "name": "GDAL",
       "version": [
         "3.13.3",
@@ -97,6 +105,14 @@
         "OSG",
         "QT6"
       ]
+    },
+    {
+      "name": "PNG",
+      "version": [
+        "1.6.59",
+        "1.6.58"
+      ],
+      "depend": "ZLIB"
     },
     {
       "name": "QT6",
