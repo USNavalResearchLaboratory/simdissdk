@@ -49,6 +49,7 @@
     {
       "name": "HDF5",
       "version": [
+        "2.3.0",
         "2.1.1"
       ],
       "depend": "ZLIB"
