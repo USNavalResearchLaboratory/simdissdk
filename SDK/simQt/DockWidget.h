@@ -362,8 +362,8 @@ private:
   class DoubleClickIcon;
   /** Class that caches original icon and provides monochromatic icons matching title color */
   class MonochromeIcon;
-  /** Event filter to listen for drag n drop events when the dock widget is tabbed */
-  class TabDragDropEventFilter;
+  /** Event filter to listen for relevant events when the dock widget is tabbed */
+  class TabEventFilter;
   /** Provides an elided label for the window title so that file path doesn't extend */
   class ElidedTitleLabel;
 
@@ -427,7 +427,7 @@ private:
   simQt::BoundIntegerSetting* borderThickness_ = nullptr;
 
   /** Event filter for tab bar when widget is tabbed */
-  TabDragDropEventFilter* tabDragFilter_ = nullptr;
+  TabEventFilter* tabDragFilter_ = nullptr;
 
   /** Default size, fallback if no stored setting size exists */
   QSize defaultSize_;
