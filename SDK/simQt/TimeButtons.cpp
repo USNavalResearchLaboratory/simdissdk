@@ -21,6 +21,7 @@
  *
  */
 #include <QSignalBlocker>
+#include "simCore/Calc/Math.h"
 #include "simQt/QtFormatting.h"
 #include "simQt/TimeButtons.h"
 #include "ui_TimeButtons.h"
@@ -221,6 +222,11 @@ void ButtonActions::setClockManager(simCore::Clock *clock)
   }
 }
 
+void ButtonActions::setMinimumDisplayStep(double minStep)
+{
+  minimumDisplayStep_ = minStep;
+}
+
 void ButtonActions::updateEnabledState_()
 {
   bool enable = (clock_ != nullptr && clock_->isUserEditable());
@@ -313,7 +319,8 @@ void ButtonActions::clockStepForward_()
 
 void ButtonActions::clockStepDecrease_()
 {
-  if (clock_)
+  // only decrease if clock is valid and above the minimim display value, check areEqual first to account for floating point comparison
+  if (clock_ && !simCore::areEqual(clock_->timeScale(), minimumDisplayStep_) && clock_->timeScale() > minimumDisplayStep_)
     clock_->decreaseScale();
 }
 
@@ -350,8 +357,8 @@ void ButtonActions::clockToggleLoop_(bool pressed)
 
 //////////////////////////////////////////////////////////////////
 
-TimeButtons::TimeButtons(QWidget *parent)
-: QWidget(parent)
+TimeButtons::TimeButtons(QWidget* parent)
+  : QWidget(parent)
 {
   ui_ = new Ui_TimeButtons;
   ui_->setupUi(this);

@@ -101,6 +101,11 @@ int NotifyTest(int argc, char* argv[])
   // Verify that the string stream pointer got deallocated
   rv += (SDK_ASSERT(StringStreamNotify::g_StringStreamDestructions == 1));
 
+  // Verify stringToSeverity handles case-insensitivity and non-ASCII inputs safely
+  rv += SDK_ASSERT(simNotify::stringToSeverity("warn") == simNotify::NOTIFY_WARN);
+  rv += SDK_ASSERT(simNotify::stringToSeverity("DEBUG_INFO") == simNotify::NOTIFY_DEBUG_INFO);
+  rv += SDK_ASSERT(simNotify::stringToSeverity("\xC3\xA9") == simNotify::NOTIFY_NOTICE);
+
   SIM_ALWAYS << "Test complete! " << ((rv == 0) ? "PASSED" : "FAILED") << endl;
   return rv;
 }

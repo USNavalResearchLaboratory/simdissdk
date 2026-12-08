@@ -34,7 +34,7 @@ namespace simQt
 /** Retrieves the default options for every file dialog.  Used to override native dialogs. */
 QFileDialog::Options FileDialog::getFileDialogDefaultOptions()
 {
-#ifdef WIN32
+#ifdef _WIN32
   // If not defined, or if it's defined as "1", then use the native dialog.  There are some applications,
   // e.g. ones that use certain types of COM from SIMDIS Plug-ins, that may need to force Native Dialogs off.
   if (!getenv("SDK_NATIVE_FILE_DIALOG") || (strcmp(getenv("SDK_NATIVE_FILE_DIALOG"), "1") == 0))
@@ -91,7 +91,7 @@ QString FileDialog::saveFile(QWidget* owner, const QString& caption, const QStri
                              const QString& filter, QString* selectedFilter, QFileDialog::Options options)
 {
   // linux needs the main window activated, to ensure dialog shows on top
-#ifndef WIN32
+#ifndef _WIN32
   if (owner)
     owner->activateWindow();
 #endif
@@ -137,7 +137,7 @@ QString FileDialog::loadFile(QWidget* owner, const QString& caption, const QStri
                              const QString& filter, QString* selectedFilter, QFileDialog::Options options)
 {
   // linux needs the main window activated, to ensure dialog shows on top
-#ifndef WIN32
+#ifndef _WIN32
   if (owner)
     owner->activateWindow();
 #endif
@@ -155,7 +155,7 @@ QStringList FileDialog::loadFiles(QWidget* owner, const QString& caption, const 
                                   const QString& filter, QString* selectedFilter, QFileDialog::Options options)
 {
   // linux needs the main window activated, to ensure dialog shows on top
-#ifndef WIN32
+#ifndef _WIN32
   if (owner)
     owner->activateWindow();
 #endif
@@ -173,7 +173,7 @@ QString FileDialog::findDirectory(QWidget* owner, const QString& caption, const 
    QFileDialog::Options options)
 {
   // linux needs the main window activated, to ensure dialog shows on top
-#ifndef WIN32
+#ifndef _WIN32
   if (owner)
     owner->activateWindow();
 #endif

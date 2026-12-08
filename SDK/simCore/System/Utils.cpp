@@ -27,7 +27,7 @@
 #include "simCore/System/File.h"
 #include "simCore/System/Utils.h"
 
-#ifdef WIN32
+#ifdef _WIN32
 #include <windows.h>
 #else
 #include <unistd.h>
@@ -59,7 +59,7 @@ inline const std::string XDG_SESSION_TYPE = "XDG_SESSION_TYPE";
 inline const std::string QT_QPA_PLATFORM = "QT_QPA_PLATFORM";
 inline const std::string QT_QPA_PLATFORM_XCB = "xcb";
 
-#ifdef WIN32
+#ifdef _WIN32
 inline const std::string VARSEP_STR = ";";
 #else
 inline const std::string VARSEP_STR = ":";
@@ -91,7 +91,7 @@ std::string guessSimdisDir(bool& confident)
   }
   // Should not end in a slash
   assert(executablePath.back() != '/');
-#ifdef WIN32
+#ifdef _WIN32
   assert(executablePath.back() != '\\');
 #endif
 
@@ -137,7 +137,7 @@ void initializePython3(const std::string python3Version)
     pythonPath += VARSEP_STR + simdisUserDir;
 
   // add path to python pyd/.so files
-#ifdef WIN32
+#ifdef _WIN32
   const std::string& libDynLoadPython = simCore::pathJoin({ simdisDir, "lib", pythonWithVersion });
 #else
   const std::string libDynLoadPython = simCore::pathJoin({ simdisDir, "lib", pythonWithVersion, "lib-dynload" });
@@ -169,7 +169,7 @@ std::string getExecutableFilename()
   std::string rv;
   char realPath[PATH_MAX_LEN];
 
-#ifndef WIN32
+#ifndef _WIN32
   // On Linux, use /proc/self/exe (stackoverflow.com/questions/7051844)
   const size_t count = readlink(PROCESS_EXE_PATH.c_str(), realPath, sizeof(realPath) - 1);
 #else
@@ -255,7 +255,7 @@ int initializeSimdisEnvironmentVariables(const InitializeEnvironmentConfig& conf
     std::string simdisHome = expectedSimdisHome(true);
     simCore::mkdir(simdisHome, true);
     bool copyFiles = simCore::isDirectoryWritable(simdisHome);
-#ifdef WIN32
+#ifdef _WIN32
     if (!copyFiles)
     {
       simdisHome = expectedSimdisHome(false);
@@ -312,7 +312,7 @@ int initializeSimdisEnvironmentVariables(const InitializeEnvironmentConfig& conf
     // GDAL_DATA
     simCore::setEnvVar(GDAL_DATA, simCore::pathJoin({ simdisDir, "data", "GDAL" }), true);
     // GDAL_DRIVER_PATH
-#ifdef WIN32
+#ifdef _WIN32
     simCore::setEnvVar(GDAL_DRIVER_PATH, simCore::pathJoin({ simdisDir, "bin", "gdalplugins" }), false);
 #else
     simCore::setEnvVar(GDAL_DRIVER_PATH, simCore::pathJoin({ simdisDir, "lib", "gdalplugins" }), false);
@@ -336,7 +336,7 @@ int initializeSimdisEnvironmentVariables(const InitializeEnvironmentConfig& conf
     const auto& pluginPath = simCore::pathJoin({ simdisDir, "bin" });
     const bool pathExists = simCore::FileInfo(pluginPath).exists();
     simCore::setEnvVar(QT_PLUGIN_PATH, pluginPath, pathExists);
-#ifndef WIN32
+#ifndef _WIN32
     // Remove XDG_SESSION_TYPE to avoid Qt 5.15 warning on environment
     ::unsetenv(XDG_SESSION_TYPE.c_str());
     // Force the QPA to xcb unless it's already set. Wayland has significant issues as of Qt 6.9 with OpenGL

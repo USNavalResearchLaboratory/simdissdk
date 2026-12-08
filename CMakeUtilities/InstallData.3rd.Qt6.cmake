@@ -32,18 +32,13 @@ function(vsi_install_qt6_lib LIBNAME)
         endif()
     else()
         set(_QT_LIBRARY_DIR "${Qt6Core_DIR}/../..")
-        INSTALL(FILES ${_QT_LIBRARY_DIR}/libQt6${LIBNAME}.so.${Qt6Core_VERSION_MAJOR}
-            DESTINATION ${PROJECT_INSTALL_SHARED_DIR}
-            CONFIGURATIONS "Release" "RelWithDebInfo" "MinSizeRel" ""
+        install(FILES
+            "${_QT_LIBRARY_DIR}/libQt6${LIBNAME}.so.${Qt6Core_VERSION_MAJOR}"
+            "${_QT_LIBRARY_DIR}/libQt6${LIBNAME}.so.${Qt6Core_VERSION}"
+            DESTINATION "${PROJECT_INSTALL_SHARED_DIR}"
+            CONFIGURATIONS Release RelWithDebInfo MinSizeRel ""
             COMPONENT ThirdPartyLibs
-            OPTIONAL
-        )
-        INSTALL(FILES ${_QT_LIBRARY_DIR}/libQt6${LIBNAME}.so.${Qt6Core_VERSION}
-            DESTINATION ${PROJECT_INSTALL_SHARED_DIR}
-            CONFIGURATIONS "Release" "RelWithDebInfo" "MinSizeRel" ""
-            COMPONENT ThirdPartyLibs
-            OPTIONAL
-        )
+            OPTIONAL)
     endif()
 endfunction()
 

@@ -24,6 +24,7 @@
 #define SIMCORE_EM_CONSTANTS_H 1
 
 #include <algorithm>
+#include <cctype>
 #include <string>
 
 namespace simCore
@@ -116,7 +117,7 @@ namespace simCore
     if (type.empty()) return POLARITY_UNKNOWN;
     std::string upperStrType;
     upperStrType.resize(type.size());
-    std::transform(type.begin(), type.end(), upperStrType.begin(), ::toupper);
+    std::transform(type.begin(), type.end(), upperStrType.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
     if (upperStrType == POLARITY_STRING_HORIZONTAL)
       return POLARITY_HORIZONTAL;
     else if (upperStrType == POLARITY_STRING_VERTICAL)

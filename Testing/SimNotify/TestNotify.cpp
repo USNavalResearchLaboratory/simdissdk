@@ -522,7 +522,7 @@ void testFileNotifyHandler()
   fd.close();
 
   // Try to remove the test file
-#ifdef WIN32
+#ifdef _WIN32
   _unlink(filename);
 #else
   unlink(filename);

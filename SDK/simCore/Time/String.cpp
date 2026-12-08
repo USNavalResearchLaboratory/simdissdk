@@ -22,6 +22,7 @@
  */
 #include <algorithm>
 #include <cassert>
+#include <cctype>
 #include <chrono>
 #include <iomanip>
 #include <sstream>
@@ -1173,7 +1174,7 @@ std::string expandCompactFormat(const std::string& input)
 {
   // Clean up any extra whitespace before expanding
   std::string compact = input;
-  compact.erase(std::remove_if(compact.begin(), compact.end(), ::isspace), compact.end());
+  compact.erase(std::remove_if(compact.begin(), compact.end(), [](unsigned char c) { return std::isspace(c) != 0; }), compact.end());
 
   // If input string contains any known separators, assume
   // it doesn't need expanding and return input string

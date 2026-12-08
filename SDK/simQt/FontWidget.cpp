@@ -22,7 +22,7 @@
  */
 #include <cassert>
 
-#ifdef WIN32
+#ifdef _WIN32
 #include <windows.h>
 #endif
 
@@ -112,7 +112,7 @@ void FontWidget::setFontDir(const QString& fontDir)
   fontFilters << "*.ttf"; // only look at .ttf files
   QFileInfoList fonts = fontDir_->entryInfoList(fontFilters, QDir::Files);
 
-#ifdef WIN32
+#ifdef _WIN32
   // On some Windows systems, specific WinAPI calls can fail when trying to
   // use SIMDIS fonts. Test to make sure we are able to use SIMDIS fonts. SDK-119
   const QString& absPath = fonts.front().absoluteFilePath();

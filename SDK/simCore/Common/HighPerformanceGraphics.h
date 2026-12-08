@@ -55,7 +55,7 @@
  * </code>
  */
 
-#ifdef WIN32
+#ifdef _WIN32
 extern "C" {
 
   /// Declare this variable in public to enable the NVidia side of Optimus - http://developer.download.nvidia.com/devzone/devcenter/gamegraphics/files/OptimusRenderingPolicies.pdf
@@ -65,6 +65,6 @@ extern "C" {
   __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 
 }
-#endif /* WIN32 */
+#endif /* _WIN32 */
 
 #endif /* SIMCORE_COMMON_HIGHPERFORMANCEGRAPHICS_H */

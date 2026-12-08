@@ -33,7 +33,7 @@
 
 namespace
 {
-#ifdef WIN32
+#ifdef _WIN32
 const char PATH_SEP = '\\';
 #else
 const char PATH_SEP = '/';

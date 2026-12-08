@@ -125,7 +125,7 @@ namespace simCore
   */
   inline double rint(double x)
   {
-#ifdef WIN32
+#ifdef _WIN32
     // round to nearest or even value
     // in case of ties, (.5) values are rounded to the nearest even integer
     double a = floor(x);

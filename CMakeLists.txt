@@ -181,6 +181,16 @@ find_package(GDAL CONFIG)
 find_package(osgEarth)
 find_package(osgQOpenGL 4.0 QUIET)
 
+# Dependencies for runtime only, not strictly required
+if(INSTALL_THIRDPARTY_LIBRARIES)
+    find_package(CURL QUIET CONFIG)
+    find_package(EXPAT QUIET CONFIG)
+    find_package(HDF5 QUIET CONFIG)
+    find_package(JPEG QUIET)
+    find_package(PNG QUIET)
+    find_package(Tiff QUIET CONFIG)
+endif()
+
 # Find SQLite for DB file support in simVis and simUtil
 find_package(SQLite3 QUIET)
 set(SQLite3_VCPKG OFF)
@@ -188,7 +198,7 @@ if(NOT SQLite3_FOUND)
     # Support vcpkg SQLite3 package/target name
     find_package(unofficial-sqlite3 CONFIG QUIET)
     if(unofficial-sqlite3_FOUND)
-        add_target(SQLite3::SQLite3 ALIAS unofficial::sqlite3::sqlite3)
+        add_library(SQLite3::SQLite3 ALIAS unofficial::sqlite3::sqlite3)
         set(SQLite3_FOUND TRUE)
         set(SQLite3_VCPKG ON)
     endif()
@@ -252,17 +262,7 @@ add_subdirectory(Doc)
 # Configure the installs for CMake exports, e.g. for external projects
 include(InstallCMakeExports)
 # Configure the install() statements for third party libraries
-if(INSTALL_THIRDPARTY_LIBRARIES)
-    include(InstallData.3rd.GDAL)
-    include(InstallData.3rd.GEOS)
-    include(InstallData.3rd.MrSID)
-    include(InstallData.3rd.OSG)
-    include(InstallData.3rd.osgEarth)
-    include(InstallData.3rd.osgQOpenGL)
-    include(InstallData.3rd.osgQt)
-    include(InstallData.3rd.Qt5)
-    include(InstallData.3rd.Qt6)
-endif()
+include(InstallData.3rd)
 
 # Install the documentation to the root of the install directory
 install(FILES INSTALL.md LICENSE.txt README.md DESTINATION .)

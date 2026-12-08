@@ -71,6 +71,10 @@ Q_SIGNALS:
   /** Echo outs the time control enable state changed*/
   void timeControlEnableStateChanged(bool isEnabled);
 
+public Q_SLOTS:
+  /** Set the minimum step value that can be displayed, GUI buttons cannot decrease below that value */
+  void setMinimumDisplayStep(double minStep);
+
 private Q_SLOTS:
   void clockStop_();
   void clockPlay_();
@@ -102,6 +106,7 @@ private:
   QAction* toggleLoop_;
   QIcon stopIcon_;
   QIcon playIcon_;
+  double minimumDisplayStep_ = 0.000001;
 };
 
 /**

@@ -7,10 +7,8 @@ if(WIN32)
     vsi_install_target(GEOS::geos ThirdPartyLibs)
     vsi_install_target(GEOS::geos_c ThirdPartyLibs)
 else()
-    get_target_property(_GEOS_SO GEOS::geos IMPORTED_LOCATION_RELEASE)
-    get_filename_component(_GEOS_LIB_DIR "${_GEOS_SO}" DIRECTORY)
-    get_symlinks("${_GEOS_LIB_DIR}/libgeos.so" _GEOS_LIBS)
-    install(PROGRAMS ${_GEOS_LIBS} DESTINATION "${PROJECT_INSTALL_SHARED_DIR}" COMPONENT ThirdPartyLibs)
-    get_symlinks("${_GEOS_LIB_DIR}/libgeos_c.so" _GEOS_LIBS)
-    install(PROGRAMS ${_GEOS_LIBS} DESTINATION "${PROJECT_INSTALL_SHARED_DIR}" COMPONENT ThirdPartyLibs)
+    vsi_install_imported_runtime(
+        TARGET GEOS::geos
+        UNIX_SONAMES libgeos.so libgeos_c.so
+    )
 endif()

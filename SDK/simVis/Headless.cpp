@@ -22,7 +22,7 @@
  */
 #include "simVis/Headless.h"
 
-#ifdef WIN32
+#ifdef _WIN32
 
 bool simVis::isHeadless()
 {

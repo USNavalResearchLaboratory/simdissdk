@@ -251,7 +251,7 @@ int testToNativeSeparators()
 {
   int rv = 0;
 
-#ifdef WIN32
+#ifdef _WIN32
   rv += SDK_ASSERT(simCore::toNativeSeparators("./test/file") == ".\\test\\file");
   rv += SDK_ASSERT(simCore::toNativeSeparators("./test\\file") == ".\\test\\file");
   rv += SDK_ASSERT(simCore::toNativeSeparators(".\\test\\file") == ".\\test\\file");

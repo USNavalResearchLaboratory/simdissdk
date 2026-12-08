@@ -31,10 +31,12 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QMainWindow>
+#include <QMenu>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPointer>
 #include <QScreen>
+#include <QStyle>
 #include <QStyleHints>
 #include <QTabBar>
 #include <QTimer>
@@ -50,6 +52,19 @@
 #if QT_VERSION < QT_VERSION_CHECK(5, 10, 0)
 #include <QDesktopWidget>
 #endif
+
+// Stylesheet to style the close button that shows on a widget's tab when the mouse is over it
+static const QString TABBAR_CLOSE_BUTTON_STYLESHEET =
+  "QToolButton {\n"
+  "  width: 8px;\n"
+  "  height: 8px;\n"
+  "  margin-right: 0px;\n"
+  "  border-radius: 0px;\n"
+  // QToolButton in a tab doesn't support the :hover pseudostate. Instead, use events to detect
+  // when the mouse is over the button and manually insert a line into the stylesheet to change the background
+  "  %1;\n"
+  "}\n"
+;
 
 namespace simQt {
 
@@ -210,27 +225,55 @@ private:
 
 ///////////////////////////////////////////////////////////////
 
-class DockWidget::TabDragDropEventFilter : public QObject
+class DockWidget::TabEventFilter : public QObject
 {
 public:
-  TabDragDropEventFilter(DockWidget& dockWidget)
+  explicit TabEventFilter(DockWidget& dockWidget)
     : QObject(),
-      dockWidget_(dockWidget),
+      watchedDockWidget_(dockWidget),
       tabBar_(nullptr)
   {
+    // Icon and label are pulled from the dock widget. They won't be set at this point
+    showAction_ = new QAction(this);
+    closeTabAction_ = new QAction(QIcon(":/simQt/images/Close.png"), tr("Close Tab"), this);
+    undockTabAction_ = new QAction(QIcon(":/simQt/images/Undock.png"), tr("Undock Tab"), this);
+
+    connect(showAction_, &QAction::triggered, &watchedDockWidget_, [this] { watchedDockWidget_.show(); });
+    connect(closeTabAction_, &QAction::triggered, &watchedDockWidget_, &DockWidget::closeWindow_);
+    connect(undockTabAction_, &QAction::triggered, &watchedDockWidget_, &DockWidget::undock_);
   }
 
   void setTabBar(QTabBar* tabBar)
   {
     tabBar_ = tabBar;
     if (tabBar_)
+    {
       tabBar_->installEventFilter(this);
+      tabBar_->setMouseTracking(true);
+    }
+
+    // Dock widget icon and title text will be ready at this point
+    showAction_->setIcon(watchedDockWidget_.windowIcon());
+    showAction_->setText(watchedDockWidget_.windowTitle());
   }
 
   bool eventFilter(QObject* object, QEvent* event) override
   {
-    if (object != tabBar_ || !tabBar_)
+    if (!tabBar_)
       return false;
+
+    if (object != tabBar_)
+    {
+      QWidget* button = tabBar_->tabButton(watchedTabIndex_(), QTabBar::RightSide);
+      if (button && button == object)
+      {
+        if (event->type() == QEvent::Enter)
+          button->setStyleSheet(TABBAR_CLOSE_BUTTON_STYLESHEET.arg("background-color: rgba(1, 0, 0, .25);"));
+        else if (event->type() == QEvent::Leave)
+          button->setStyleSheet(TABBAR_CLOSE_BUTTON_STYLESHEET.arg(""));
+      }
+      return false;
+    }
 
     if (event->type() == QEvent::DragEnter)
     {
@@ -255,11 +298,11 @@ public:
         // Drags over empty portions of the tab bar should be ignored
         dragEvt->setDropAction(Qt::IgnoreAction);
       }
-      else if (tabName == dockWidget_.windowTitle())
+      else if (tabName == watchedDockWidget_.windowTitle())
       {
         // Set the event ignored, but only to determine if the dock widget can accept it. The event is accepted later anyway
         dragEvt->ignore();
-        dockWidget_.dragEnterEvent(dragEvt);
+        watchedDockWidget_.dragEnterEvent(dragEvt);
         if (dragEvt->isAccepted())
         {
           evtConsumed = true;
@@ -290,7 +333,7 @@ public:
       if (dragEvt->dropAction() == Qt::MoveAction)
         return false;
 
-      QString thisTitle = dockWidget_.windowTitle();
+      QString thisTitle = watchedDockWidget_.windowTitle();
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
       const int mouseIndex = tabBar_->tabAt(dragEvt->pos());
 #else
@@ -310,11 +353,13 @@ public:
       // Construct a drag enter event from the drag move and pass it to our dock widget
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
       QDragEnterEvent simulatedEvent(dragEvt->pos(), dragEvt->possibleActions(), dragEvt->mimeData(), dragEvt->mouseButtons(), dragEvt->keyboardModifiers());
-#else
+#elif QT_VERSION < QT_VERSION_CHECK(6, 12, 0)
       QDragEnterEvent simulatedEvent(dragEvt->position().toPoint(), dragEvt->possibleActions(), dragEvt->mimeData(), dragEvt->buttons(), dragEvt->modifiers());
+#else
+      QDragEnterEvent simulatedEvent(dragEvt->position(), dragEvt->possibleActions(), dragEvt->mimeData(), dragEvt->buttons(), dragEvt->modifiers());
 #endif
       simulatedEvent.ignore();
-      dockWidget_.dragEnterEvent(&simulatedEvent);
+      watchedDockWidget_.dragEnterEvent(&simulatedEvent);
 
       prevTab_ = mouseTitle;
       dragEvt->setAccepted(simulatedEvent.isAccepted());
@@ -328,9 +373,9 @@ public:
     {
       QDropEvent* dropEvt = dynamic_cast<QDropEvent*>(event);
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-      if (!dropEvt || tabBar_->tabText(tabBar_->tabAt(dropEvt->pos())) != dockWidget_.windowTitle())
+      if (!dropEvt || tabBar_->tabText(tabBar_->tabAt(dropEvt->pos())) != watchedDockWidget_.windowTitle())
 #else
-      if (!dropEvt || tabBar_->tabText(tabBar_->tabAt(dropEvt->position().toPoint())) != dockWidget_.windowTitle())
+      if (!dropEvt || tabBar_->tabText(tabBar_->tabAt(dropEvt->position().toPoint())) != watchedDockWidget_.windowTitle())
 #endif
         return false;
 
@@ -338,9 +383,72 @@ public:
       if (dropEvt->dropAction() == Qt::MoveAction)
         return false;
 
-      dockWidget_.dropEvent(dropEvt);
+      watchedDockWidget_.dropEvent(dropEvt);
       prevTab_ = "";
       return dropEvt->isAccepted();
+    }
+    else if (event->type() == QEvent::ContextMenu)
+    {
+      QContextMenuEvent* contextEvt = dynamic_cast<QContextMenuEvent*>(event);
+      if (!showContextMenu_(contextEvt->pos()))
+        return false;
+      contextEvt->accept();
+      return true;
+    }
+
+    // Note that Enter is not sufficient because the filter is on the bar level, so moving between tabs doesn't trigger it
+    else if (event->type() == QEvent::MouseMove || event->type() == QEvent::Enter)
+    {
+      int mouseIndex = -1;
+      if (event->type() == QEvent::MouseMove)
+      {
+        QMouseEvent* mouseEvt = dynamic_cast<QMouseEvent*>(event);
+        if (!mouseEvt)
+        {
+          // Event type check above should have prevented this
+          assert(false);
+          return false;
+        }
+        mouseIndex = tabBar_->tabAt(mouseEvt->pos());
+      }
+      else
+      {
+        QEnterEvent* enterEvt = dynamic_cast<QEnterEvent*>(event);
+        if (!enterEvt)
+        {
+          // Event type check above should have prevented this
+          assert(false);
+          return false;
+        }
+        mouseIndex = tabBar_->tabAt(enterEvt->position().toPoint());
+      }
+      const int watchedTabIndex = watchedTabIndex_();
+      if (watchedTabIndex != mouseIndex)
+      {
+        tabBar_->setTabButton(watchedTabIndex, QTabBar::RightSide, nullptr);
+        return false;
+      }
+
+      // Avoid replacing the button if it's still there
+      if (!tabBar_->tabButton(watchedTabIndex, QTabBar::RightSide))
+      {
+        QToolButton* closeBtn = new QToolButton(tabBar_);
+        closeBtn->setIcon(tabBar_->style()->standardIcon(QStyle::SP_TabCloseButton));
+        closeBtn->setStyleSheet(TABBAR_CLOSE_BUTTON_STYLESHEET.arg(""));
+        closeBtn->installEventFilter(this);
+        connect(closeBtn, &QToolButton::clicked, &watchedDockWidget_, &DockWidget::closeWindow_);
+        tabBar_->setTabButton(watchedTabIndex, QTabBar::RightSide, closeBtn);
+      }
+      return false;
+    }
+
+    else if (event->type() == QEvent::Leave)
+    {
+      int watchedTabIndex = watchedTabIndex_();
+      if (watchedTabIndex != -1)
+        tabBar_->setTabButton(watchedTabIndex, QTabBar::RightSide, nullptr);
+
+      return false;
     }
 
     return false;
@@ -365,9 +473,53 @@ public:
   }
 
 private:
-  DockWidget& dockWidget_;
+
+  // Index in the tab bar of the dock widget being watched by this event filter
+  const int watchedTabIndex_()
+  {
+    QList<QTabBar*> tabList = { tabBar_ };
+    int widgetIndex = -1;
+    if (!watchedDockWidget_.findTabWithTitle_(tabList, watchedDockWidget_.windowTitle(), widgetIndex))
+      return -1;
+
+    return widgetIndex;
+  }
+
+  // Show context menu at the given point if that point is over the tab of the watched dock widget
+  bool showContextMenu_(QPoint point)
+  {
+    if (point.isNull() || !tabBar_)
+      return false;
+
+    int clickedIndex = tabBar_->tabAt(point);
+    // Mouse at an empty point on the tab bar. Return
+    if (clickedIndex == -1)
+      return false;
+
+    // Mouse over a tab being watched by a different filter object. Return
+    if (watchedTabIndex_() != clickedIndex)
+      return false;
+
+    // Create a menu and add the appropriate actions
+    QMenu menu(tabBar_);
+    menu.addAction(showAction_);
+    menu.addSeparator();
+    menu.addAction(undockTabAction_);
+    menu.addAction(closeTabAction_);
+
+    // Show menu
+    menu.exec(tabBar_->mapToGlobal(point));
+
+    return true;
+  }
+
+  // Dock widget being watched by this event filter
+  DockWidget& watchedDockWidget_;
   QPointer<QTabBar> tabBar_;
   QString prevTab_;
+  QAction* showAction_ = nullptr;
+  QAction* closeTabAction_ = nullptr;
+  QAction* undockTabAction_ = nullptr;
 };
 
 ///////////////////////////////////////////////////////////////
@@ -536,7 +688,7 @@ void DockWidget::init_()
     mainWindow_->setAnimated(false);
 #endif
 
-#ifndef WIN32
+#ifndef _WIN32
   // SIM-19156: WSL Wayland impl doesn't support Qt::WindowType::Tool, used by floating DockWidget;
   // this envvar allows users running under WSL to override the WindowType to Qt::Window instead.
   const std::string& overrideWindowTypeTool = simCore::getEnvVar("SIMDIS_NO_QT-WINDOWTYPE-TOOL");
@@ -545,7 +697,7 @@ void DockWidget::init_()
 
   // SIM-17647: the event filter cannot be a child of the tab bar, must persist for the life of the widget
   // This is because after unloading plug-ins, the QTabBar might still reference the event filter after it has been destroyed
-  tabDragFilter_ = new TabDragDropEventFilter(*this);
+  tabDragFilter_ = new TabEventFilter(*this);
 
   // default title bar text size to application text size
   titleBarPointSize_ = QApplication::font().pointSize();
@@ -819,7 +971,7 @@ void DockWidget::updateTitleBar_()
     painter.end();
     setMask(mask);
 
-#ifndef WIN32
+#ifndef _WIN32
     if (overrideQtWindowTypeTool_ && windowType() == Qt::Tool)
     {
       // SIM-19156: WSL Wayland impl doesn't support Qt::WindowType::Tool, used by floating DockWidget
@@ -1575,7 +1727,7 @@ void DockWidget::restoreFloating_(const QByteArray& geometryBytes)
   }
   else
   {
-#ifndef WIN32
+#ifndef _WIN32
     // SIM-7125
     // this is still required with RHEL8 & Qt 6.10, but not desirable for the overrideQtWindowTypeTool_ use-case
     // On some versions of Gnome, this flag gets set and causes problems where

@@ -101,6 +101,8 @@ int testLowerCase()
   rv += SDK_ASSERT(lower == simCore::lowerCase(upper));
   rv += SDK_ASSERT(lower == simCore::lowerCase(lower));
   rv += SDK_ASSERT("\\" == simCore::lowerCase("\\"));
+  rv += SDK_ASSERT("caf\xC3\x89" == simCore::lowerCase("CAF\xC3\x89"));
+  rv += SDK_ASSERT("\x80\xFF" == simCore::lowerCase("\x80\xFF"));
   return rv;
 }
 
@@ -113,6 +115,8 @@ int testUpperCase()
   rv += SDK_ASSERT(upper == simCore::upperCase(lower));
   rv += SDK_ASSERT(upper == simCore::upperCase(upper));
   rv += SDK_ASSERT("\\" == simCore::upperCase("\\"));
+  rv += SDK_ASSERT("CAF\xC3\xA9" == simCore::upperCase("caf\xC3\xA9"));
+  rv += SDK_ASSERT("\x80\xFF" == simCore::upperCase("\x80\xFF"));
   return rv;
 }
 
@@ -231,6 +235,7 @@ int testHasExtension()
   rv += SDK_ASSERT(simCore::hasExtension("test.TXT", ".txt"));
   rv += SDK_ASSERT(simCore::hasExtension("test.TXT", ".tXt"));
   rv += SDK_ASSERT(simCore::hasExtension("test.TXT", ".TXT"));
+  rv += SDK_ASSERT(simCore::hasExtension("file.\xC3\xA9xt", ".\xC3\xA9XT"));
 
   return rv;
 }
@@ -345,7 +350,7 @@ int testBuildString()
   const std::string& prec0string2 = simCore::buildString("", 1.0, 13, 0, "", false, 1. - std::numeric_limits<double>::epsilon(), 1);
   const std::string& prec0string3 = simCore::buildString("", 1.0, 13, 0, "", false, 1., 1. + std::numeric_limits<double>::epsilon());
 
-#if defined(WIN32)
+#if defined(_WIN32)
   // newer VisualStudio seem to match linux, but not always.
   rv += SDK_ASSERT(prec0string1 == "1e+00" || prec0string1 == "1.000000e+00");
   rv += SDK_ASSERT(prec0string2 == "        1e+00" || prec0string2 == " 1.000000e+00");

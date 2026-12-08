@@ -227,9 +227,6 @@ function(vsi_set_imported_locations_from_implibs TARGET)
     set(LOCATION_DEBUG ${IMPLIB_RELEASE})
     if(IMPLIB_DEBUG)
         set(LOCATION_DEBUG ${IMPLIB_DEBUG})
-    elseif(WIN32)
-        # Warn users on Windows that they might have misconfigured IMPORTED_IMPLIB_DEBUG
-        message(AUTHOR_WARNING "${TARGET}: IMPORTED_IMPLIB supplied but no IMPORTED_IMPLIB_DEBUG.  Runtime environment may be invalid for C++ DLLs.")
     endif()
 
     # On Windows, replace .lib for .dll, then lib/ for bin/

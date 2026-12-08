@@ -42,7 +42,7 @@ std::string GogUtils::processUrl(const std::string& addr)
   {
     // Trim file://. This will automatically handle "file://c:/home/loc.png" and "file:///home/user/loc.png"
     candidate = candidate.substr(7);
-#ifdef WIN32
+#ifdef _WIN32
     // On Windows, check for difference between e.g. "file://c:/home/loc.png" and "file:///c:/home/loc.png".
     // We're left with "/c:/home..." in triple slash condition...
     if (candidate.size() > 3 && candidate[0] == '/' && candidate[2] == ':')

@@ -40,7 +40,7 @@ bool compareFileNames(const std::string& name1, const std::string& name2)
   std::string file1 = simCore::StringUtils::trim(simCore::backslashToFrontslash(name1));
   std::string file2 = simCore::StringUtils::trim(simCore::backslashToFrontslash(name2));
 
-#ifdef WIN32
+#ifdef _WIN32
   return (simCore::caseCompare(file1, file2) == 0);
 #else
   return (file1 == file2);
@@ -126,7 +126,7 @@ int testFileFinder(const std::string& path)
   fileName = skip.find("LeftLeft.txt", "", true);
   rv += SDK_ASSERT(fileName.empty());
 
-#ifdef WIN32
+#ifdef _WIN32
   simCore::FileFinder caseInsensitive(base, "");
   fileName = caseInsensitive.find("leftleft.txt", "", true);
   rv += SDK_ASSERT(compareFileNames(fileName, base + "/Left/Left/LeftLeft.txt"));

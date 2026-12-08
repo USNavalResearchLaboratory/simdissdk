@@ -20,6 +20,7 @@
  * disclose, or release this software.
  *
  */
+#include <cctype>
 #include <string>
 #include <vector>
 #include <cstdlib>
@@ -117,7 +118,7 @@ std::string expandEnv(const std::string& val)
     // Replace $(ENV) only if ENV is not empty and contains no whitespace
     bool replace = (middlePart.empty() ? false : true);
     for (size_t i = 0; i < middlePart.size() && replace; i++)
-      replace = !isspace(middlePart[i]);
+      replace = !std::isspace(static_cast<unsigned char>(middlePart[i]));
 
     size_t searchFrom;
     rv = firstPart;
@@ -158,7 +159,7 @@ std::string toNativeSeparators(const std::string& path)
 {
   if (path.find("://") != std::string::npos)
     return path;
-#ifdef WIN32
+#ifdef _WIN32
   const std::string BAD_SLASH = "/";
   const std::string GOOD_SLASH = "\\";
 #else
@@ -198,7 +199,7 @@ std::string getEnvVar(const std::string &env)
 
 int setEnvVar(const std::string& key, const std::string& value, bool overrideExisting)
 {
-#ifdef WIN32
+#ifdef _WIN32
   // Windows version does not support override functionality natively
   if (!overrideExisting)
   {

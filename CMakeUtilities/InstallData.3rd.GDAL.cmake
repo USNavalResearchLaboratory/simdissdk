@@ -3,9 +3,9 @@ if(NOT TARGET GDAL::GDAL)
 endif()
 
 # Try to get GDAL_ROOT
-get_target_property(_GDAL_SO GDAL::GDAL IMPORTED_LOCATION_RELEASE)
+vsi_imported_target_location(GDAL::GDAL _GDAL_SO)
 if(NOT _GDAL_SO)
-    get_target_property(_GDAL_SO GDAL::GDAL IMPORTED_LOCATION)
+    return()
 endif()
 get_filename_component(_GDAL_LIB_DIR "${_GDAL_SO}" DIRECTORY)
 get_filename_component(_GDAL_DIR "${_GDAL_LIB_DIR}" DIRECTORY)

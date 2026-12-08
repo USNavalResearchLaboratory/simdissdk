@@ -27,7 +27,7 @@
 #include <sys/timeb.h>
 #include <cassert>
 
-#ifndef WIN32
+#ifndef _WIN32
 
 #include <sys/time.h>
 #include <unistd.h>
@@ -51,7 +51,7 @@ extern "C" {
 }
 #endif
 
-#else /* WIN32 */
+#else
 
 #include <winsock2.h>
 
@@ -118,6 +118,6 @@ inline int GetTimeOfDay(struct timeval *t, struct timezone *z)
   return 0;
 }
 
-#endif /* WIN32 */
+#endif /* _WIN32 */
 
 #endif /* SIMCORE_COMMON_TIME_H */

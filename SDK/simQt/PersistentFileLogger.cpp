@@ -20,7 +20,7 @@
  * disclose, or release this software.
  *
  */
-#ifdef WIN32
+#ifdef _WIN32
 #include <Windows.h>
 #else
 #include <unistd.h>
@@ -232,7 +232,7 @@ QString PersistentFileLogger::makeFileName_(const QDir& filePath) const
 
 QString PersistentFileLogger::expectedFileName_() const
 {
-#ifdef WIN32
+#ifdef _WIN32
   unsigned int pid = static_cast<unsigned int>(GetCurrentProcessId());
 #else
   unsigned int pid = static_cast<unsigned int>(getpid());

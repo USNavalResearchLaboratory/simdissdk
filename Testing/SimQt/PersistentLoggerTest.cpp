@@ -74,7 +74,7 @@ int writeFileAndClose(const simQt::RemovableFiles& removable, const QString& pre
 /** Returns the full path to the logs/ subdirectory */
 QString logsPath()
 {
-#ifdef WIN32
+#ifdef _WIN32
   // This could crash if APPDATA not defined (which is an error)
   QString path = getenv("LOCALAPPDATA");
 #else
@@ -323,7 +323,7 @@ int PersistentLoggerTest(int argc, char* argv[])
 {
   int rv = 0;
 
-#ifdef WIN32
+#ifdef _WIN32
   unsigned int pid = static_cast<unsigned int>(GetCurrentProcessId());
 #else
   unsigned int pid = static_cast<unsigned int>(getpid());
